@@ -55,6 +55,7 @@ namespace Lively.Models
         /// </summary>
         public bool MouseInputMovAlways { get; set; }
         public int TileSize { get; set; }
+        public LivelyMediaPlayer ismp4 { get; set; }
         public DisplayIdentificationMode DisplayIdentification { get; set; }
         public LivelyMediaPlayer VideoPlayer { get; set; }
         /// <summary>

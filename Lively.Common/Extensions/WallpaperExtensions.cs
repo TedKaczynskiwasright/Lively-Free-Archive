@@ -24,6 +24,8 @@ namespace Lively.Common.Extensions
 
         public static bool IsLocalWebWallpaper(this WallpaperType type) =>
              IsWebWallpaper(type) && !IsOnlineWallpaper(type);
+        public static bool IsMP4Wallpaper(this WallpaperType type) =>
+            type == WallpaperType.mp4 || type == WallpaperType.mp4audio;
 
         /// <summary>
         /// Determines if the wallpaper type uses a directory-based structure, meaning it may include multiple files and subdirectories.
@@ -38,6 +40,8 @@ namespace Lively.Common.Extensions
                 WallpaperType.app => true,
                 WallpaperType.web => true,
                 WallpaperType.webaudio => true,
+                WallpaperType.mp4 => true,
+                WallpaperType.mp4audio => true,
                 WallpaperType.url => true,
                 WallpaperType.bizhawk => true,
                 WallpaperType.unity => true,

@@ -59,4 +59,6 @@ public enum WallpaperType
     /// </summary>
     heic
     */
+    mp4,
+    mp4audio,
 }

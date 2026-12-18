@@ -8,5 +8,7 @@ public enum LivelyMediaPlayer
     libmpv, //depreciated
     libmpvExt, //depreciated
     mpv,
-    vlc
+    vlc,
+    mp4,
+    mp4audio,
 }

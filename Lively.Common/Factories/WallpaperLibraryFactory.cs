@@ -198,6 +198,8 @@ namespace Lively.Common.Factories
                 case WallpaperType.app:
                 case WallpaperType.web:
                 case WallpaperType.webaudio:
+                case WallpaperType.mp4:
+                case WallpaperType.mp4audio:
                 case WallpaperType.bizhawk:
                 case WallpaperType.unity:
                 case WallpaperType.godot:

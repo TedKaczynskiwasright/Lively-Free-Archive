@@ -22,6 +22,7 @@ namespace Lively.UI.Shared.ViewModels
     public partial class SettingsWallpaperViewModel : ObservableObject
     {
         private readonly IUserSettingsClient userSettings;
+        public static bool Ismp4 { get; set; }
         private readonly IDesktopCoreClient desktopCore;
         private readonly IDialogService dialogService;
         private readonly IDispatcherService dispatcher;
@@ -250,7 +251,17 @@ namespace Lively.UI.Shared.ViewModels
                 SetProperty(ref _selectedWebBrowserIndex, value);
             }
         }
+    
+        public bool IsMP4
+        {
+            get => IsMP4;
+            set
+            {
+                IsMP4 = value;
+                userSettings.Settings.ismp4 = value ? LivelyMediaPlayer.vlc : LivelyMediaPlayer.mpv;
 
+            }
+        }
         [ObservableProperty]
         private bool isWebView2Required;
 
@@ -469,6 +480,16 @@ namespace Lively.UI.Shared.ViewModels
             };
         }
 
+        private bool Ismp4PlayerAvailable(LivelyMediaPlayer mp)
+        {
+            bool mp4 = mp switch
+            {
+                LivelyMediaPlayer.mp4 => true,
+                LivelyMediaPlayer.mp4audio => true,
+                _ => false,
+            };
+            return mp4;
+        }
         private bool IsGifPlayerAvailable(LivelyGifPlayer gp)
         {
             return gp switch

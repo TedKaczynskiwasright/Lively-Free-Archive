@@ -11,7 +11,7 @@ namespace Lively.Common
     {
         public static readonly FileTypeModel[] SupportedFormats = [
             new (WallpaperType.video, [".wmv", ".avi", ".flv", ".m4v",
-                    ".mkv", ".mov", ".mp4", ".mp4v", ".mpeg4",
+                    ".mkv", ".mov",  ".mp4v", ".mpeg4",
                     ".mpg", ".webm", ".ogm", ".ogv", ".ogx" ]),
             new (WallpaperType.picture, [".jpg", ".jpeg", ".png",
                     ".bmp", ".tif", ".tiff", ".webp", ".jfif" ]),
@@ -22,7 +22,9 @@ namespace Lively.Common
             new (WallpaperType.app, [".exe"]),
             //new FileFilter(WallpaperType.unity,"*.exe"),
             //new FileFilter(WallpaperType.unityaudio,"Unity Audio Visualiser |*.exe"),
-            new (WallpaperType.godot, [".exe"])
+            new (WallpaperType.godot, [".exe"]),
+            new (WallpaperType.mp4, [".mp4"]),
+            new (WallpaperType.mp4audio, [".mp4"]),
         ];
 
         /// <summary>
