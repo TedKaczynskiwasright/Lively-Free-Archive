@@ -37,66 +37,36 @@ namespace Lively.Player.WebView2
         private INowPlayingService nowPlayingService;
 
         private bool IsDebugging { get; } = BuildInfoUtil.IsDebugBuild();
-        private bool IsLivelyLaunch { get; } = Array.Exists(
-            Environment.GetCommandLineArgs(),
-            argument => string.Equals(argument, "--wallpaper-url", StringComparison.OrdinalIgnoreCase));
 
         public Form1()
         {
             InitializeComponent();
-            if (IsDebugging && !IsLivelyLaunch)
+            Parser.Default.ParseArguments<StartArgs>(Environment.GetCommandLineArgs())
+                .WithParsed((x) => startArgs = x)
+                .WithNotParsed(HandleParseError);
+
+            this.WindowState = FormWindowState.Minimized;
+            this.StartPosition = FormStartPosition.Manual;
+            this.Location = new Point(-9999, 0);
+
+            if (startArgs.Geometry != null)
             {
-                startArgs = new StartArgs
+                var msg = startArgs.Geometry.Split('x');
+                if (msg.Length >= 2 && int.TryParse(msg[0], out int width) && int.TryParse(msg[1], out int height))
                 {
-                    // .html fullpath
-                    Url = "https://google.com/",
-                    //online or local(file)
-                    Type = WebPageType.online,
-                    // LivelyProperties.json path if any
-                    Properties = @"",
-                    SysInfo = false,
-                    NowPlaying = false,
-                    AudioVisualizer = false,
-                    PauseEvent = false
-                };
-
-                this.FormBorderStyle = FormBorderStyle.Sizable;
-                this.WindowState = FormWindowState.Normal;
-                this.StartPosition = FormStartPosition.Manual;
-                this.Size = new Size(1920, 1080);
-                this.ShowInTaskbar = true;
-                this.MaximizeBox = true;
-                this.MinimizeBox = true;
-            }
-            else
-            {
-                Parser.Default.ParseArguments<StartArgs>(Environment.GetCommandLineArgs())
-                    .WithParsed((x) => startArgs = x)
-                    .WithNotParsed(HandleParseError);
-
-                this.WindowState = FormWindowState.Minimized;
-                this.StartPosition = FormStartPosition.Manual;
-                this.Location = new Point(-9999, 0);
-
-                if (startArgs.Geometry != null)
-                {
-                    var msg = startArgs.Geometry.Split('x');
-                    if (msg.Length >= 2 && int.TryParse(msg[0], out int width) && int.TryParse(msg[1], out int height))
-                    {
-                        this.Size = new Size(width, height);
-                    }
+                    this.Size = new Size(width, height);
                 }
-
-                var darkColor = Color.FromArgb(30, 30, 30);
-                var lightColor = Color.FromArgb(240, 240, 240);
-                this.BackColor = startArgs.Theme switch
-                {
-                    AppTheme.Auto => ThemeUtil.GetWindowsTheme() == AppTheme.Dark ? darkColor : lightColor,
-                    AppTheme.Light => lightColor,
-                    AppTheme.Dark => darkColor,
-                    _ => darkColor,
-                };
             }
+
+            var darkColor = Color.FromArgb(30, 30, 30);
+            var lightColor = Color.FromArgb(240, 240, 240);
+            this.BackColor = startArgs.Theme switch
+            {
+                AppTheme.Auto => ThemeUtil.GetWindowsTheme() == AppTheme.Dark ? darkColor : lightColor,
+                AppTheme.Light => lightColor,
+                AppTheme.Dark => darkColor,
+                _ => darkColor,
+            };
 
             InitializeWebView2Async().Await(() => {
                 _ = ListenToParent();
@@ -425,9 +395,6 @@ namespace Lively.Player.WebView2
 
         public async Task ListenToParent()
         {
-            if (IsDebugging && !IsLivelyLaunch)
-                return;
-
             var reader = new StreamReader(Console.OpenStandardInput(), Encoding.UTF8);
 
             try
@@ -642,8 +609,7 @@ namespace Lively.Player.WebView2
 
         private void SendToParent(IpcMessage obj)
         {
-            if (!IsDebugging || IsLivelyLaunch)
-                Console.WriteLine(JsonConvert.SerializeObject(obj));
+            Console.WriteLine(JsonConvert.SerializeObject(obj));
 
             Debug.WriteLine(JsonConvert.SerializeObject(obj));
         }
