@@ -130,4 +130,17 @@
           SkipUnchangedFiles="true" />
   </Target>
 
+  <Target Name="CopyWebView2Plugin" AfterTargets="Build">
+    <MSBuild Projects="$(MSBuildProjectDirectory)\..\Lively.Player.WebView2\Lively.Player.WebView2.csproj"
+             Targets="Build"
+             Properties="Configuration=$(Configuration);Platform=AnyCPU" />
+    <ItemGroup>
+      <WebView2PluginFiles Include="$(MSBuildProjectDirectory)\..\Lively.Player.WebView2\bin\$(Configuration)\**\*" />
+    </ItemGroup>
+    <MakeDir Directories="$(OutDir)plugins\webview2" />
+    <Copy SourceFiles="@(WebView2PluginFiles)"
+          DestinationFiles="@(WebView2PluginFiles->'$(OutDir)plugins\webview2\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
 </Project>
