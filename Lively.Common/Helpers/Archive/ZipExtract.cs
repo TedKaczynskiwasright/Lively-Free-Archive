@@ -21,6 +21,11 @@ namespace Lively.Common.Helpers.Archive
         /// <param name="isLivelyFile">Verify whether the archive is lively wallpaper format, throws Exception if not.</param>
         public static void ZipExtractFile(string archivePath, string outFolder, bool isLivelyFile)
         {
+            var outputRoot = Path.GetFullPath(outFolder);
+            Directory.CreateDirectory(outputRoot);
+            var outputRootPrefix = outputRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                + Path.DirectorySeparatorChar;
+
             using (Stream fsInput = File.OpenRead(archivePath))
             using (var zf = new ZipFile(fsInput))
             {
@@ -51,9 +56,14 @@ namespace Lively.Common.Helpers.Archive
                     // The unpacked length is available in the zipEntry.Size property.
 
                     // Manipulate the output filename here as desired.
-                    var fullZipToPath = Path.Combine(outFolder, entryFileName);
+                    var fullZipToPath = Path.GetFullPath(Path.Combine(outputRoot, entryFileName));
+                    if (!fullZipToPath.StartsWith(outputRootPrefix, StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new InvalidDataException($"Archive entry is outside the destination folder: {entryFileName}");
+                    }
+
                     var directoryName = Path.GetDirectoryName(fullZipToPath);
-                    if (directoryName.Length > 0)
+                    if (!string.IsNullOrEmpty(directoryName))
                     {
                         Directory.CreateDirectory(directoryName);
                     }

@@ -189,20 +189,31 @@ namespace Lively.UI.Shared.ViewModels
         [RelayCommand(CanExecute = nameof(CanDownloadModelCommand))]
         private async Task DownloadModel()
         {
+            string tempPath = null;
             try
             {
                 CanDownloadModelCommand = false;
                 DownloadModelCommand.NotifyCanExecuteChanged();
+                CanCancelCommand = true;
+                CancelCommand.NotifyCanExecuteChanged();
+                ErrorText = string.Empty;
+                ModelDownloadProgress = 0;
+                ModelDownloadProgressText = "--/-- MB";
 
                 var uri = await GetModelUrl();
                 Directory.CreateDirectory(Constants.MachineLearning.MiDaSDir);
-                var tempPath = Path.Combine(Constants.CommonPaths.TempDir, Path.GetRandomFileName() + ".zip");
+                tempPath = Path.Combine(Constants.CommonPaths.TempDir, Path.GetRandomFileName() + ".zip");
+                downloadCts?.Dispose();
                 downloadCts = new CancellationTokenSource();
 
                 await downloader.DownloadFile(uri, tempPath, new Progress<(double downloaded, double total)>(progress =>
                 {
-                    ModelDownloadProgressText = $"{progress.downloaded}/{progress.total} MB";
-                    ModelDownloadProgress = (float)(progress.downloaded * 100 / progress.total);
+                    ModelDownloadProgressText = progress.total > 0
+                        ? $"{progress.downloaded}/{progress.total} MB"
+                        : $"{progress.downloaded}/-- MB";
+                    ModelDownloadProgress = progress.total > 0
+                        ? (float)(progress.downloaded * 100 / progress.total)
+                        : 0;
                 }), downloadCts.Token);
 
                 if (!downloadCts.Token.IsCancellationRequested)
@@ -212,25 +223,39 @@ namespace Lively.UI.Shared.ViewModels
                     BackgroundImage = IsModelExists ? SelectedImage : BackgroundImage;
                 }
 
-                //try
-                //{
-                //    File.Delete(tempPath);
-                //}
-                //catch { }
-
                 CanRunCommand = IsModelExists;
                 RunCommand.NotifyCanExecuteChanged();
             }
-            catch(Exception ex)
+            catch (OperationCanceledException)
+            {
+                ErrorText = string.Empty;
+            }
+            catch (Exception ex)
             {
                 Logger.Error(ex);
                 ErrorText = $"{i18n.GetString("TextError")}: {ex.Message}";
             }
-            //finally
-            //{
-            //    _canDownloadModelCommand = true;
-            //    DownloadModelCommand.NotifyCanExecuteChanged();
-            //}
+            finally
+            {
+                if (!string.IsNullOrEmpty(tempPath) && File.Exists(tempPath))
+                {
+                    try
+                    {
+                        File.Delete(tempPath);
+                    }
+                    catch (Exception ex)
+                    {
+                        Logger.Warn($"Failed to remove temporary depth model download: {ex}");
+                    }
+                }
+
+                downloadCts?.Dispose();
+                downloadCts = null;
+                CanDownloadModelCommand = true;
+                DownloadModelCommand.NotifyCanExecuteChanged();
+                CanCancelCommand = false;
+                CancelCommand.NotifyCanExecuteChanged();
+            }
         }
 
         [RelayCommand(CanExecute = nameof(CanCancelCommand))]
