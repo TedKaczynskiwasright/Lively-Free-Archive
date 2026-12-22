@@ -105,6 +105,8 @@ namespace Lively.Core.Wallpapers
             cmdArgs.Append("--cursor-autohide=no ");
             // Start without focused
             cmdArgs.Append("--window-minimized=yes ");
+            // obvious
+            cmdArgs.Append(model.LivelyInfo.Type == WallpaperType.gif ? "--scale=nearest " : " ");
             // Allow windows screensaver
             cmdArgs.Append("--stop-screensaver=no ");
             // Disable mpv default (built-in) key bindings

@@ -137,7 +137,7 @@ namespace Lively.Core.Wallpapers
 
         public void SetVolume(int volume)
         {
-            //todo
+           //todo
         }
 
         public void SetMute(bool mute)

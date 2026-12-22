@@ -251,17 +251,22 @@ namespace Lively.UI.Shared.ViewModels
                 SetProperty(ref _selectedWebBrowserIndex, value);
             }
         }
-    
+
+        private bool _isMP4;
         public bool IsMP4
         {
-            get => IsMP4;
+            get => _isMP4;
             set
             {
-                IsMP4 = value;
-                userSettings.Settings.ismp4 = value ? LivelyMediaPlayer.vlc : LivelyMediaPlayer.mpv;
-
+                if (SetProperty(ref _isMP4, value))
+                {
+                    userSettings.Settings.ismp4 = value ? LivelyMediaPlayer.vlc : LivelyMediaPlayer.mpv;
+                    UpdateSettingsConfigFile();
+                    _ = WallpaperRestart([WallpaperType.mp4, WallpaperType.mp4audio, WallpaperType.video]);
+                }
             }
         }
+
         [ObservableProperty]
         private bool isWebView2Required;
 
