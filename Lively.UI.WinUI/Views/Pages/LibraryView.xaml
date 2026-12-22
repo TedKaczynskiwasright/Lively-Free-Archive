@@ -242,9 +242,9 @@
 
                         <ToggleButton
                             Grid.RowSpan="2"
-                            Width="34"
-                            Height="34"
-                            Margin="5"
+                            Width="28"
+                            Height="28"
+                            Margin="4"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Top"
                             AutomationProperties.Name="Toggle favorite"
@@ -254,9 +254,11 @@
                             ToolTipService.ToolTip="Favorite wallpaper">
                             <Grid>
                                 <FontIcon
+                                    FontSize="14"
                                     Glyph="&#xE734;"
                                     Visibility="{Binding IsFavorite, Converter={StaticResource VisibilityConverter}, ConverterParameter=Reverse}" />
                                 <FontIcon
+                                    FontSize="14"
                                     Foreground="#FFFFD45C"
                                     Glyph="&#xE735;"
                                     Visibility="{Binding IsFavorite, Converter={StaticResource VisibilityConverter}}" />
