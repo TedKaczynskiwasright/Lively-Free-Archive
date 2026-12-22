@@ -15,6 +15,7 @@ using Lively.Models;
 using Lively.Models.Enums;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
@@ -35,6 +36,10 @@ namespace Lively.UI.Shared.ViewModels
         private readonly List<(string, CancellationTokenSource)> downloading = new();
         private readonly SemaphoreSlim semaphoreSlimInstallLock = new SemaphoreSlim(1, 1);
         private readonly List<string> wallpaperScanFolders;
+        private readonly HashSet<string> favoriteKeys = new(StringComparer.OrdinalIgnoreCase);
+        private readonly string favoritesPath = Path.Combine(Constants.CommonPaths.AppDataDir, "Favorites.json");
+        private string searchText = string.Empty;
+        private bool isFavoritesFilterEnabled;
 
         private readonly IDispatcherService dispatcher;
         private readonly IDesktopCoreClient desktopCore;
@@ -72,6 +77,8 @@ namespace Lively.UI.Shared.ViewModels
 
             this.i18n = i18n;
 
+            LoadFavorites();
+
             wallpaperScanFolders = new List<string>
             {
                 Path.Combine(userSettings.Settings.WallpaperDir, Constants.CommonPartialPaths.WallpaperInstallDir),
@@ -84,6 +91,7 @@ namespace Lively.UI.Shared.ViewModels
             {
                 foreach (var item in ScanWallpaperFolders(wallpaperScanFolders))
                 {
+                    InitializeFavorite(item);
                     LibraryItems.Add(item);
                 }
             }
@@ -101,6 +109,16 @@ namespace Lively.UI.Shared.ViewModels
 
         [ObservableProperty]
         private ObservableCollection<LibraryModel> libraryItems = new();
+
+        public bool IsFavoritesFilterEnabled
+        {
+            get => isFavoritesFilterEnabled;
+            set
+            {
+                if (SetProperty(ref isFavoritesFilterEnabled, value))
+                    ApplyLibraryFilter();
+            }
+        }
 
         private LibraryModel _selectedItem;
         public LibraryModel SelectedItem
@@ -463,6 +481,7 @@ namespace Lively.UI.Shared.ViewModels
             {
                 libItem.IsDownloading = true;
                 Logger.Info($"Download Wallpaper -> Title: {libItem.Title} Id: {libItem.LivelyInfo.Id}");
+                InitializeFavorite(libItem);
                 LibraryItems.Insert(0, libItem);
                 await galleryClient.DownloadWallpaperAsync(libItem.LivelyInfo.Id, downloadFile, cts.Token, (progress, downloaded, totalSize) =>
                 {
@@ -727,9 +746,16 @@ namespace Lively.UI.Shared.ViewModels
             {
                 foreach (var item in ScanWallpaperFolders(wallpaperScanFolders))
                 {
+                    InitializeFavorite(item);
                     LibraryItems.Add(item);
                 }
             }
+        }
+
+        public void UpdateSearchText(string text)
+        {
+            searchText = text?.Trim() ?? string.Empty;
+            ApplyLibraryFilter();
         }
 
         public void UpdateAnimationSettings(LivelyGUIState state)
@@ -749,6 +775,7 @@ namespace Lively.UI.Shared.ViewModels
                 var item = wallpaperLibraryFactory.CreateFromDirectory(folderPath);
                 LocalizeModel(item, userSettings.Settings.Language);
                 item.ImagePath = userSettings.Settings.UIMode != LivelyGUIState.lite ? item.ImagePath : item.ThumbnailPath;
+                InitializeFavorite(item);
                 LibraryItems.Add(item);
                 return item;
             }
@@ -757,6 +784,86 @@ namespace Lively.UI.Shared.ViewModels
                 Logger.Error(e);
             }
             return null;
+        }
+
+        private void LoadFavorites()
+        {
+            if (!File.Exists(favoritesPath))
+                return;
+
+            try
+            {
+                favoriteKeys.UnionWith(JsonStorage<List<string>>.LoadData(favoritesPath)
+                    .Where(x => !string.IsNullOrWhiteSpace(x)));
+            }
+            catch (Exception e)
+            {
+                Logger.Warn($"Could not load wallpaper favorites: {e}");
+            }
+        }
+
+        private void InitializeFavorite(LibraryModel item)
+        {
+            var key = GetFavoriteKey(item);
+            item.IsFavorite = key != null && favoriteKeys.Contains(key);
+            item.PropertyChanged += LibraryItem_PropertyChanged;
+        }
+
+        private void LibraryItem_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(LibraryModel.IsFavorite) || sender is not LibraryModel item)
+                return;
+
+            var key = GetFavoriteKey(item);
+            if (key is null)
+                return;
+
+            if (item.IsFavorite)
+                favoriteKeys.Add(key);
+            else
+                favoriteKeys.Remove(key);
+
+            SaveFavorites();
+            ApplyLibraryFilter();
+        }
+
+        private static string GetFavoriteKey(LibraryModel item)
+        {
+            if (!string.IsNullOrWhiteSpace(item.LivelyInfo?.Id))
+                return $"id:{item.LivelyInfo.Id}";
+            if (!string.IsNullOrWhiteSpace(item.LivelyInfoFolderPath))
+                return $"path:{Path.GetFullPath(item.LivelyInfoFolderPath)}";
+            return null;
+        }
+
+        private void SaveFavorites()
+        {
+            try
+            {
+                Directory.CreateDirectory(Constants.CommonPaths.AppDataDir);
+                JsonStorage<List<string>>.StoreData(favoritesPath, favoriteKeys.OrderBy(x => x).ToList());
+            }
+            catch (Exception e)
+            {
+                Logger.Error($"Could not save wallpaper favorites: {e}");
+            }
+        }
+
+        private void ApplyLibraryFilter()
+        {
+            LibraryItemsFiltered.Filter = obj =>
+            {
+                if (obj is not LibraryModel item || (isFavoritesFilterEnabled && !item.IsFavorite))
+                    return false;
+
+                if (string.IsNullOrWhiteSpace(searchText))
+                    return true;
+
+                var tags = item.LivelyInfo?.Tags;
+                return item.Title?.Contains(searchText, StringComparison.InvariantCultureIgnoreCase) == true
+                    || item.Desc?.Contains(searchText, StringComparison.InvariantCultureIgnoreCase) == true
+                    || (tags != null && tags.Exists(tag => tag?.Contains(searchText, StringComparison.InvariantCultureIgnoreCase) == true));
+            };
         }
 
         public void RemoveWallpaper(LibraryModel model)

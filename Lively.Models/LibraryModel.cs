@@ -8,6 +8,9 @@ namespace Lively.Models
         private bool isSubscribed;
 
         [ObservableProperty]
+        private bool isFavorite;
+
+        [ObservableProperty]
         private bool isDownloading;
 
         [ObservableProperty]

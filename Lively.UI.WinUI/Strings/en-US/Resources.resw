@@ -932,6 +932,9 @@ If still not working, close &amp; start Lively again/restart windows.
   <data name="AppearanceBehaviour.Text" xml:space="preserve">
     <value>Appearance &amp; behavior</value>
   </data>
+  <data name="FavoritesFilterLabel.Text" xml:space="preserve">
+    <value>Favorites</value>
+  </data>
   <data name="Snowfall.Description" xml:space="preserve">
     <value>Show falling snow over the Lively window</value>
   </data>
