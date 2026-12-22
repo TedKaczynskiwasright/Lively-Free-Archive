@@ -98,4 +98,16 @@
     </EmbeddedResource>
   </ItemGroup>
 
+  <Target Name="CopyWinUiPlugin" AfterTargets="Build">
+    <MSBuild Projects="$(MSBuildProjectDirectory)\..\Lively.UI.WinUI\Lively.UI.WinUI.csproj"
+             Targets="Build"
+             Properties="Configuration=$(Configuration);Platform=x64" />
+    <ItemGroup>
+      <WinUiPluginFiles Include="$(MSBuildProjectDirectory)\..\Lively.UI.WinUI\bin\x64\$(Configuration)\net9.0-windows10.0.22621.0\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(WinUiPluginFiles)"
+          DestinationFiles="@(WinUiPluginFiles->'$(OutDir)plugins\UI\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
 </Project>
