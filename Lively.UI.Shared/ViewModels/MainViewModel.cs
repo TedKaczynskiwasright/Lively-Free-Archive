@@ -85,6 +85,7 @@ namespace Lively.UI.Shared.ViewModels
             MenuItems = new(GetPages());
             WallpaperCount = desktopCore.Wallpapers.Count;
             IsUpdatedNotify = userSettings.Settings.IsUpdatedNotify;
+            IsSnowfallEnabled = userSettings.Settings.SnowfallEnabled;
             IsUpdateAvailable = appUpdater.Status == AppUpdateStatus.available;
             SearchPlaceholderText = GetSearchPlaceholderText();
 
@@ -98,6 +99,18 @@ namespace Lively.UI.Shared.ViewModels
 
         [ObservableProperty]
         private ObservableCollection<MainNavigationItem> menuItems;
+
+        [ObservableProperty]
+        private bool isSnowfallEnabled;
+
+        partial void OnIsSnowfallEnabledChanged(bool value)
+        {
+            if (userSettings.Settings.SnowfallEnabled == value)
+                return;
+
+            userSettings.Settings.SnowfallEnabled = value;
+            dispatcher.TryEnqueue(userSettings.Save<SettingsModel>);
+        }
 
         private MainNavigationItem selectedMenuItem;
         public MainNavigationItem SelectedMenuItem

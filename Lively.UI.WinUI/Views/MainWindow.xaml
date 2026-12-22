@@ -434,5 +434,9 @@
                 </StackPanel>
             </Grid>
         </TeachingTip>
+        <customControls:SnowfallOverlay
+            Grid.RowSpan="2"
+            IsSnowfallEnabled="{Binding IsSnowfallEnabled, Mode=OneWay}"
+            IsHitTestVisible="False" />
     </Grid>
 </winex:WindowEx>

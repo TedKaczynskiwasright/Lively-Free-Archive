@@ -75,6 +75,7 @@ namespace Lively.Models
         public string WallpaperDir { get; set; }
         public bool WallpaperDirMoveExistingWallpaperNewDir { get; set; }
         public bool SysTrayIcon { get; set; }
+        public bool SnowfallEnabled { get; set; }
         public bool AutoDetectOnlineStreams { get; set; }
         public bool IsVideoPlayerForStreams { get; set; }
         public bool ExtractStreamMetaData { get; set; }
@@ -196,6 +197,7 @@ namespace Lively.Models
             WallpaperDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lively Wallpaper", "Library");
             WallpaperDirMoveExistingWallpaperNewDir = true;
             SysTrayIcon = true;
+            SnowfallEnabled = true;
             WebDebugPort = string.Empty;
             AutoDetectOnlineStreams = true;
             IsVideoPlayerForStreams = false;

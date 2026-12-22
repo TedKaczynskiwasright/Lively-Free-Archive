@@ -932,6 +932,12 @@ If still not working, close &amp; start Lively again/restart windows.
   <data name="AppearanceBehaviour.Text" xml:space="preserve">
     <value>Appearance &amp; behavior</value>
   </data>
+  <data name="Snowfall.Description" xml:space="preserve">
+    <value>Show falling snow over the Lively window</value>
+  </data>
+  <data name="Snowfall.Header" xml:space="preserve">
+    <value>Snowfall</value>
+  </data>
   <data name="ActiveWallpapers.Label" xml:space="preserve">
     <value>Active Wallpaper(s)</value>
   </data>

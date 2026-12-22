@@ -47,6 +47,13 @@
                         <ToggleSwitch IsOn="{Binding IsReducedMotion, Mode=TwoWay, Converter={StaticResource BoolNegationConverter}}" />
                     </controls:SettingsCard>
 
+                    <controls:SettingsCard x:Uid="Snowfall">
+                        <controls:SettingsCard.HeaderIcon>
+                            <FontIcon Glyph="&#xE753;" />
+                        </controls:SettingsCard.HeaderIcon>
+                        <ToggleSwitch IsOn="{Binding Main.IsSnowfallEnabled, Mode=TwoWay}" />
+                    </controls:SettingsCard>
+
                     <controls:SettingsCard
                         x:Uid="AppTheme"
                         Command="{Binding ThemeBackgroundCommand}"

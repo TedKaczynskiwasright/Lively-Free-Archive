@@ -287,6 +287,7 @@ namespace Lively.Grpc.Client
                     }
                 },
                 RestartAfterLockscreen = settings.IsRestartAfterLockscreen,
+                SnowfallEnabled = settings.SnowfallEnabled,
             };
         }
 
@@ -403,6 +404,7 @@ namespace Lively.Grpc.Client
                         settings.SelectedAudioOutputDisplay.WorkingArea.Height),
                 },
                 IsRestartAfterLockscreen = settings.RestartAfterLockscreen,
+                SnowfallEnabled = settings.SnowfallEnabled,
             };
         }
 

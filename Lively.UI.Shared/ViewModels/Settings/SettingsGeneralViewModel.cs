@@ -21,11 +21,13 @@ namespace Lively.UI.Shared.ViewModels
         private readonly IDisplayManagerClient displayManager;
         private readonly IDialogService dialogService;
         private readonly LibraryViewModel libraryVm;
+        public MainViewModel Main { get; }
         private readonly IResourceService i18n;
         private readonly IDispatcherService dispatcher;
         private readonly IFileService fileService;
 
-        public SettingsGeneralViewModel(LibraryViewModel libraryVm, IDesktopCoreClient desktopCore,
+        public SettingsGeneralViewModel(LibraryViewModel libraryVm, MainViewModel main,
+            IDesktopCoreClient desktopCore,
             IUserSettingsClient userSettings,
             IDisplayManagerClient displayManager,
             IDispatcherService dispatcher,
@@ -34,6 +36,7 @@ namespace Lively.UI.Shared.ViewModels
             IDialogService dialogService)
         {
             this.libraryVm = libraryVm;
+            Main = main;
             this.desktopCore = desktopCore;
             this.displayManager = displayManager;
             this.userSettings = userSettings;

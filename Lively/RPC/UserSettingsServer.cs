@@ -205,6 +205,7 @@ namespace Lively.RPC
             userSettings.Settings.DisplayAudioOutput = (Models.Enums.DisplayAudioMode)req.DisplayAudioOutput;
             userSettings.Settings.SelectedAudioOutputDisplay = displayManager.DisplayMonitors.FirstOrDefault(x => req.SelectedAudioOutputDisplay.DeviceId == x.DeviceId) ?? displayManager.PrimaryDisplayMonitor;
             userSettings.Settings.IsRestartAfterLockscreen = req.RestartAfterLockscreen;
+            userSettings.Settings.SnowfallEnabled = req.SnowfallEnabled;
 
             try
             {
@@ -345,6 +346,7 @@ namespace Lively.RPC
                     }
                 },
                 RestartAfterLockscreen = settings.IsRestartAfterLockscreen,
+                SnowfallEnabled = settings.SnowfallEnabled,
             };
             return Task.FromResult(resp);
         }
