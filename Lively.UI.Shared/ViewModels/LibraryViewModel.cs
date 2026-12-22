@@ -660,24 +660,31 @@ namespace Lively.UI.Shared.ViewModels
                     }
                     else
                     {
-                        if (mediaFormatConverter.RequiresConversion(file, out var newExt))
+                        if (FileTypes.GetFileType(file) == WallpaperType.mp4)
                         {
-                            var fileName = Path.GetFileNameWithoutExtension(file) + newExt;
-                            var outPath = Path.Combine(Constants.CommonPaths.TempDir, fileName);
-                            if (!await mediaFormatConverter.TryConvertAsync(file, outPath))
-                                continue;
-
-                            file = outPath;
+                            await AddWallpaperFile(file, false);
                         }
+                        else
+                        {
+                            if (mediaFormatConverter.RequiresConversion(file, out var newExt))
+                            {
+                                var fileName = Path.GetFileNameWithoutExtension(file) + newExt;
+                                var outPath = Path.Combine(Constants.CommonPaths.TempDir, fileName);
+                                if (!await mediaFormatConverter.TryConvertAsync(file, outPath))
+                                    continue;
 
-                        var wallpaperDirectory = Path.Combine(userSettings.Settings.WallpaperDir,
-                            Constants.CommonPartialPaths.WallpaperInstallTempDir,
-                            Path.GetRandomFileName());
+                                file = outPath;
+                            }
+
+                            var wallpaperDirectory = Path.Combine(userSettings.Settings.WallpaperDir,
+                                Constants.CommonPartialPaths.WallpaperInstallTempDir,
+                                Path.GetRandomFileName());
 
 
-                        var metadata = await wallpaperLibraryFactory.CreateMediaWallpaperPackageAsync(file, wallpaperDirectory, true);
-                        if (metadata != null)
-                            AddWallpaperFolder(wallpaperDirectory);
+                            var metadata = await wallpaperLibraryFactory.CreateMediaWallpaperPackageAsync(file, wallpaperDirectory, true);
+                            if (metadata != null)
+                                AddWallpaperFolder(wallpaperDirectory);
+                        }
                     }
                 }
                 catch (Exception e)
