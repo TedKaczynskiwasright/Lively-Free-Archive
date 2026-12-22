@@ -20,7 +20,7 @@ namespace Lively.Common.Extensions
         /// Picture, gif and other non dynamic format
         /// </summary>
         public static bool IsMediaWallpaper(this WallpaperType type) => 
-            IsVideoWallpaper(type) || type == WallpaperType.gif || type == WallpaperType.picture;
+            IsVideoWallpaper(type) || type == WallpaperType.gif || type == WallpaperType.picture || type == WallpaperType.mp4 || type == WallpaperType.mp4audio;
 
         public static bool IsLocalWebWallpaper(this WallpaperType type) =>
              IsWebWallpaper(type) && !IsOnlineWallpaper(type);

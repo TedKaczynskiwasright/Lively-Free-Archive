@@ -228,6 +228,10 @@ namespace Lively.Core.Wallpapers
 
         public void SetVolume(int volume)
         {
+            if (Model.LivelyInfo.Type == WallpaperType.mp4audio)
+                volume = volume * Model.LivelyInfo.AudioVolume / 100;
+            else if (Model.LivelyInfo.Type == WallpaperType.mp4)
+                volume = 0;
             SendMessage(new LivelyVolumeCmd() { Volume = volume });
         }
 

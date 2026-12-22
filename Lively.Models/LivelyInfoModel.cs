@@ -20,6 +20,7 @@ namespace Lively.Models
         public string FileName { get; set; }
         public string Arguments { get; set; } //start commandline args
         public bool IsAbsolutePath { get; set; } //for auto-generated tile: true, user opened wp's.. FileName will be full file path.
+        public int AudioVolume { get; set; } = 100;
         public string Id { get; set; } //gallery wallpaper id
         public List<string> Tags { get; set; }
         public int Version { get; set; } //wallpaper version
@@ -56,6 +57,7 @@ namespace Lively.Models
             License = info.License;
             Arguments = info.Arguments;
             IsAbsolutePath = info.IsAbsolutePath;
+            AudioVolume = info.AudioVolume;
             Id = info.Id;
             Tags = info.Tags;
             Version = info.Version;

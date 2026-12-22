@@ -23,6 +23,7 @@ namespace Lively.Common.Services
             string secondaryBtnText,
             bool isDefaultPrimary = true);
         Task<bool> ShowConfirmationDialogAsync(string message);
+        Task<WallpaperAudioSettings> ShowWallpaperAudioDialogAsync();
         Task<string> ShowTextInputDialogAsync(string title, string placeholderText);
         Task ShowThemeDialogAsync();
         Task ShowWaitDialogAsync(object content, int seconds);
@@ -54,5 +55,11 @@ namespace Lively.Common.Services
         files,
         create,
         none
+    }
+
+    public class WallpaperAudioSettings
+    {
+        public bool IsEnabled { get; set; }
+        public int Volume { get; set; }
     }
 }

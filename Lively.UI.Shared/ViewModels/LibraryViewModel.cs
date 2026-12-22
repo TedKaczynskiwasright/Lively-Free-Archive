@@ -588,6 +588,17 @@ namespace Lively.UI.Shared.ViewModels
             }
             else if (FileTypes.GetFileType(filePath) is not (WallpaperType)(-1) and var fileType)
             {
+                WallpaperAudioSettings audioSettings = null;
+                if (fileType == WallpaperType.mp4)
+                {
+                    audioSettings = await dialogService.ShowWallpaperAudioDialogAsync();
+                    if (audioSettings is null)
+                        return null;
+
+                    if (audioSettings.IsEnabled)
+                        fileType = WallpaperType.mp4audio;
+                }
+
                 if (mediaFormatConverter.RequiresConversion(filePath, out var newExt))
                 {
                     if (!await dialogService.ShowConfirmationDialogAsync($"{i18n.GetString("DescriptionConfirmFileConvertion/Text")}"))
@@ -613,6 +624,12 @@ namespace Lively.UI.Shared.ViewModels
 
                 var result = await desktopCore.CreateWallpaper(filePath, fileType, arguments);
                 var model = result != null ? AddWallpaper(result) : null;
+
+                if (model != null && audioSettings != null)
+                {
+                    model.LivelyInfo.AudioVolume = audioSettings.Volume;
+                    JsonStorage<LivelyInfoModel>.StoreData(Path.Combine(model.LivelyInfoFolderPath, "LivelyInfo.json"), model.LivelyInfo);
+                }
 
                 if (autoSetWallpaper && model != null)
                     await desktopCore.SetWallpaper(model, userSettings.Settings.SelectedDisplay);

@@ -127,6 +127,29 @@ namespace Lively.UI.WinUI.Services
             return tb.Text;
         }
 
+        public async Task<WallpaperAudioSettings> ShowWallpaperAudioDialogAsync()
+        {
+            var audioEnabled = new CheckBox { Content = "Play audio", IsChecked = false };
+            var volume = new Slider { Minimum = 0, Maximum = 100, Value = 75, IsEnabled = false };
+            audioEnabled.Checked += (s, e) => volume.IsEnabled = true;
+            audioEnabled.Unchecked += (s, e) => volume.IsEnabled = false;
+
+            var content = new StackPanel { Spacing = 8 };
+            content.Children.Add(audioEnabled);
+            content.Children.Add(new TextBlock { Text = "Audio volume" });
+            content.Children.Add(volume);
+
+            var result = await ShowDialogAsync(content, "MP4 audio", i18n.GetString("TextOK"), i18n.GetString("Cancel/Content"));
+            if (result != DialogResult.primary)
+                return null;
+
+            return new WallpaperAudioSettings
+            {
+                IsEnabled = audioEnabled.IsChecked == true,
+                Volume = (int)Math.Round(volume.Value),
+            };
+        }
+
         public async Task ShowThemeDialogAsync()
         {
             await new ContentDialog()
