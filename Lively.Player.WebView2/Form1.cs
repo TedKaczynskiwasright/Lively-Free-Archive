@@ -37,11 +37,14 @@ namespace Lively.Player.WebView2
         private INowPlayingService nowPlayingService;
 
         private bool IsDebugging { get; } = BuildInfoUtil.IsDebugBuild();
+        private bool IsLivelyLaunch { get; } = Array.Exists(
+            Environment.GetCommandLineArgs(),
+            argument => string.Equals(argument, "--wallpaper-url", StringComparison.OrdinalIgnoreCase));
 
         public Form1()
         {
             InitializeComponent();
-            if (IsDebugging)
+            if (IsDebugging && !IsLivelyLaunch)
             {
                 startArgs = new StartArgs
                 {
@@ -422,7 +425,7 @@ namespace Lively.Player.WebView2
 
         public async Task ListenToParent()
         {
-            if (IsDebugging)
+            if (IsDebugging && !IsLivelyLaunch)
                 return;
 
             var reader = new StreamReader(Console.OpenStandardInput(), Encoding.UTF8);
@@ -639,7 +642,7 @@ namespace Lively.Player.WebView2
 
         private void SendToParent(IpcMessage obj)
         {
-            if (!IsDebugging)
+            if (!IsDebugging || IsLivelyLaunch)
                 Console.WriteLine(JsonConvert.SerializeObject(obj));
 
             Debug.WriteLine(JsonConvert.SerializeObject(obj));
