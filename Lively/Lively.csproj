@@ -110,4 +110,24 @@
           SkipUnchangedFiles="true" />
   </Target>
 
+  <Target Name="CopyWmfPlugin" AfterTargets="Build">
+    <MSBuild Projects="$(MSBuildProjectDirectory)\..\Lively.Player.Wmf\Lively.Player.Wmf.csproj"
+             Targets="Build"
+             Properties="Configuration=$(Configuration);Platform=AnyCPU" />
+    <ItemGroup>
+      <WmfPluginFiles Include="$(MSBuildProjectDirectory)\..\Lively.Player.Wmf\bin\$(Configuration)\**\*"
+                      Exclude="$(MSBuildProjectDirectory)\..\Lively.Player.Wmf\bin\$(Configuration)\Lively.Player.Wmf.exe;$(MSBuildProjectDirectory)\..\Lively.Player.Wmf\bin\$(Configuration)\Lively.Player.Wmf.exe.config" />
+    </ItemGroup>
+    <MakeDir Directories="$(OutDir)plugins\wmf" />
+    <Copy SourceFiles="@(WmfPluginFiles)"
+          DestinationFiles="@(WmfPluginFiles->'$(OutDir)plugins\wmf\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\..\Lively.Player.Wmf\bin\$(Configuration)\Lively.Player.Wmf.exe"
+          DestinationFiles="$(OutDir)plugins\wmf\Lively.PlayerWmf.exe"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\..\Lively.Player.Wmf\bin\$(Configuration)\Lively.Player.Wmf.exe.config"
+          DestinationFiles="$(OutDir)plugins\wmf\Lively.PlayerWmf.exe.config"
+          SkipUnchangedFiles="true" />
+  </Target>
+
 </Project>
