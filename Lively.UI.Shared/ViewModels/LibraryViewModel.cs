@@ -115,9 +115,24 @@ namespace Lively.UI.Shared.ViewModels
             get => isFavoritesFilterEnabled;
             set
             {
+                if (value && !LibraryItems.Any(item => item.IsFavorite))
+                {
+                    OnPropertyChanged(nameof(IsFavoritesFilterEnabled));
+                    _ = ShowNoFavoritesWarningAsync();
+                    return;
+                }
+
                 if (SetProperty(ref isFavoritesFilterEnabled, value))
                     ApplyLibraryFilter();
             }
+        }
+
+        private Task ShowNoFavoritesWarningAsync()
+        {
+            return dialogService.ShowDialogAsync(
+                i18n.GetString("FavoritesEmptyWarning"),
+                i18n.GetString("TitleWarning"),
+                i18n.GetString("TextClose"));
         }
 
         private LibraryModel _selectedItem;
