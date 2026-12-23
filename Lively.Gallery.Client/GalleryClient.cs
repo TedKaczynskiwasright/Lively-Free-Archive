@@ -34,7 +34,14 @@ namespace Lively.Gallery.Client
         public string Host { get; }
         public ProfileDto CurrentUser { get; set; }
         public TokensModel Tokens => _tokenStore.Get();
-        public bool IsLoggedIn { get => CurrentUser != null && _tokenStore.Get().Expiration > DateTime.UtcNow; }
+        public bool IsLoggedIn
+        {
+            get
+            {
+                var tokens = _tokenStore.Get();
+                return CurrentUser != null && tokens != null && tokens.Expiration > DateTime.UtcNow;
+            }
+        }
         public event EventHandler<object> LoggedIn;
         public event EventHandler<object> LoggedOut;
 
@@ -316,7 +323,7 @@ namespace Lively.Gallery.Client
 
         private async Task<List<string>> DownloadFile(HttpRequestMessage message, string fileName, CancellationToken ct, bool requireAuth = true, Action<float, float, float> progressCallback = null)
         {
-            var httpResp = await InternalSendAsync(message, false, requireAuth, HttpCompletionOption.ResponseHeadersRead);
+            using var httpResp = await InternalSendAsync(message, false, requireAuth, HttpCompletionOption.ResponseHeadersRead);
             if (httpResp.StatusCode == HttpStatusCode.Unauthorized)
                 throw new UnauthorizedAccessException("Couldn't refresh tokens. You have to log in again");
             if (httpResp.IsSuccessStatusCode)
@@ -324,13 +331,13 @@ namespace Lively.Gallery.Client
                 using (Stream contentStream = await httpResp.Content.ReadAsStreamAsync(), fileStream = new FileStream(fileName, FileMode.Create, FileAccess.Write, FileShare.None, 8192, true))
                 {
                     var totalRead = 0L;
-                    var totalReads = 0L;
                     var buffer = new byte[8192];
                     var isMoreToRead = true;
                     var length = httpResp.Content.Headers.ContentLength;
-                    var succ = length != 0;
+                    var hasKnownLength = length is > 0;
+                    var totalLength = length.GetValueOrDefault();
                     //Some wallpapers are downloaded as single chunk, this is to show starting animation.
-                    progressCallback.Invoke(0, 0, (float)length);
+                    progressCallback?.Invoke(0, 0, totalLength);
                     do
                     {
                         ct.ThrowIfCancellationRequested();
@@ -345,16 +352,15 @@ namespace Lively.Gallery.Client
                             await fileStream.WriteAsync(buffer, 0, read);
 
                             totalRead += read;
-                            totalReads += 1;
                         }
-                        if (succ && progressCallback != null && totalRead % 30 == 0)
-                            progressCallback.Invoke((int)(totalRead / (float)length * 100f), totalRead, (float)length);
+                        if (hasKnownLength && progressCallback != null && totalRead % 30 == 0)
+                            progressCallback.Invoke((int)(totalRead / totalLength * 100f), totalRead, totalLength);
 #if DEBUG
                         await Task.Delay(5);
 #endif
                     } while (isMoreToRead);
-                    if (succ && progressCallback != null)
-                        progressCallback.Invoke(100, (float)length, (float)length);
+                    if (hasKnownLength && progressCallback != null)
+                        progressCallback.Invoke(100, totalLength, totalLength);
                     return null;
                 }
             }

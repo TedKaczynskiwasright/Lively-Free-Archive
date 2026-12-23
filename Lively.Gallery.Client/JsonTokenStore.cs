@@ -15,11 +15,13 @@ namespace Lively.Gallery.Client
 {
     public class JsonTokenStore : ITokenStore
     {
-        private TokensModel _tokens;
+        private TokensModel _tokens = new();
+        private bool hasLoaded;
 
         public void Clear()
         {
             _tokens = new();
+            hasLoaded = true;
             try
             {
                 EncryptUtil.Store(_tokens, CommonPaths.TokensPath);
@@ -29,11 +31,12 @@ namespace Lively.Gallery.Client
 
         public TokensModel Get()
         {
-            if (_tokens == null)
+            if (!hasLoaded)
             {
+                hasLoaded = true;
                 try
                 {
-                    _tokens = EncryptUtil.Load<TokensModel>(CommonPaths.TokensPath);
+                    _tokens = EncryptUtil.Load<TokensModel>(CommonPaths.TokensPath) ?? new();
                     //Debug.WriteLine($"Accesstoken:{_tokens?.AccessToken}");
                 }
                 catch { }
@@ -43,6 +46,7 @@ namespace Lively.Gallery.Client
 
         public void Set(string accessToken, string refreshToken, string provider, DateTime expiration)
         {
+            hasLoaded = true;
             _tokens = new()
             {
                 AccessToken = accessToken,

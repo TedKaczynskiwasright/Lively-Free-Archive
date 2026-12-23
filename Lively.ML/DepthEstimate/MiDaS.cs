@@ -13,9 +13,9 @@ namespace Lively.ML.DepthEstimate
 {
     public class MiDaS : IDepthEstimate
     {
-        public string ModelPath { get; private set; }
-        private InferenceSession session;
-        private string inputName;
+        public string ModelPath { get; private set; } = string.Empty;
+        private InferenceSession? session;
+        private string inputName = string.Empty;
         private int width, height;
         private bool disposedValue;
 
@@ -23,21 +23,32 @@ namespace Lively.ML.DepthEstimate
 
         public void LoadModel(string path)
         {
-            ModelPath = path;
+            var nextSession = new InferenceSession(path);
+            try
+            {
+                var nextInputName = nextSession.InputMetadata.Keys.First();
+                var dimensions = nextSession.InputMetadata[nextInputName].Dimensions;
+                var nextWidth = dimensions[2];
+                var nextHeight = dimensions[3];
 
-            session?.Dispose();
-            session = new InferenceSession(ModelPath);
-            Debug.WriteLine($"Model version: {session.ModelMetadata.Version}");
-
-            inputName = session.InputMetadata.Keys.First();
-            width = session.InputMetadata[inputName].Dimensions[2];
-            height = session.InputMetadata[inputName].Dimensions[3];
+                Debug.WriteLine($"Model version: {nextSession.ModelMetadata.Version}");
+                session?.Dispose();
+                session = nextSession;
+                ModelPath = path;
+                inputName = nextInputName;
+                width = nextWidth;
+                height = nextHeight;
+            }
+            catch
+            {
+                nextSession.Dispose();
+                throw;
+            }
         }
 
         public ModelOutput Run(string imagePath)
         {
-            if (ModelPath is null)
-                throw new FileNotFoundException("ONNX file not provided");
+            var activeSession = session ?? throw new InvalidOperationException("Load a model before estimating depth.");
 
             if (!File.Exists(imagePath))
                 throw new FileNotFoundException(imagePath);
@@ -47,12 +58,13 @@ namespace Lively.ML.DepthEstimate
             inputImage.Resize(new MagickGeometry((uint)width, (uint)height) { IgnoreAspectRatio = true });
 
             var t1 = new DenseTensor<float>(new[] { 1, 3, height, width });
+            using var pixels = inputImage.GetPixels();
             for (var y = 0; y < height; y++)
             {
                 for (var x = 0; x < width; x++)
                 {
-                    using var pixels = inputImage.GetPixels();
-                    var color = pixels.GetPixel(x, y).ToColor();
+                    var color = pixels.GetPixel(x, y).ToColor()
+                        ?? throw new InvalidOperationException("Could not read a pixel from the depth input image.");
                     t1[0, 0, y, x] = color.R / 255f;
                     t1[0, 1, y, x] = color.G / 255f;
                     t1[0, 2, y, x] = color.B / 255f;
@@ -63,7 +75,7 @@ namespace Lively.ML.DepthEstimate
                 NamedOnnxValue.CreateFromTensor<float>(inputName, t1),
             };
 
-            using var results = session.Run(inputs);
+            using var results = activeSession.Run(inputs);
             var outputModel = results.First().AsEnumerable<float>().ToArray();
             var normalisedOutput = NormaliseOutput(outputModel);
 
@@ -72,9 +84,15 @@ namespace Lively.ML.DepthEstimate
 
         private static float[] NormaliseOutput(float[] data)
         {
+            if (data.Length == 0)
+                throw new InvalidOperationException("Depth model returned no values.");
+
             var depthMax = data.Max();
             var depthMin = data.Min();
             var depthRange = depthMax - depthMin;
+
+            if (depthRange <= float.Epsilon)
+                return new float[data.Length];
 
             var normalisedOutput = data.Select(d => (d - depthMin) / depthRange)
                 .Select(n => ((1f - n) * 0f + n * 1f)).ToArray();

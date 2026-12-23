@@ -29,7 +29,7 @@ namespace Lively.Gallery.Client
         {
         }
 
-        public List<string> Errors { get; }
+        public List<string> Errors { get; } = new();
 
         public override string ToString()
         {
