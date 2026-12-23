@@ -866,19 +866,22 @@ namespace Lively.UI.Shared.ViewModels
 
         private void ApplyLibraryFilter()
         {
-            LibraryItemsFiltered.Filter = obj =>
-            {
-                if (obj is not LibraryModel item || (isFavoritesFilterEnabled && !item.IsFavorite))
-                    return false;
+            LibraryItemsFiltered.Filter = MatchesLibraryFilter;
+            LibraryItemsFiltered.RefreshFilter();
+        }
 
-                if (string.IsNullOrWhiteSpace(searchText))
-                    return true;
+        private bool MatchesLibraryFilter(object obj)
+        {
+            if (obj is not LibraryModel item || (isFavoritesFilterEnabled && !item.IsFavorite))
+                return false;
 
-                var tags = item.LivelyInfo?.Tags;
-                return item.Title?.Contains(searchText, StringComparison.InvariantCultureIgnoreCase) == true
-                    || item.Desc?.Contains(searchText, StringComparison.InvariantCultureIgnoreCase) == true
-                    || (tags != null && tags.Exists(tag => tag?.Contains(searchText, StringComparison.InvariantCultureIgnoreCase) == true));
-            };
+            if (string.IsNullOrWhiteSpace(searchText))
+                return true;
+
+            var tags = item.LivelyInfo?.Tags;
+            return item.Title?.Contains(searchText, StringComparison.InvariantCultureIgnoreCase) == true
+                || item.Desc?.Contains(searchText, StringComparison.InvariantCultureIgnoreCase) == true
+                || (tags != null && tags.Exists(tag => tag?.Contains(searchText, StringComparison.InvariantCultureIgnoreCase) == true));
         }
 
         public void RemoveWallpaper(LibraryModel model)
